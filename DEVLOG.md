@@ -94,3 +94,15 @@ check against 5 deployments with known counts.
 **Outcome:** [Fill in: all cases behaved as expected / the bug you found and fixed.]
 Dashboard numbers matched the data I created, and a second user's dashboard was
 empty, confirming isolation.
+
+## 7. React frontend (auth, services, deployments, dashboard)
+**Task:** Build the client against the existing API.
+**How Code0 helped:** Generated the API client with token handling and 401
+redirect, auth context, protected routes, reusable table/modal/confirm components,
+and the four pages, after reading the backend to match request/response shapes.
+**What I independently verified:** Reviewed each plan before approving (real
+field names and enums, PUT vs PATCH, no backend files in scope). Tested every
+flow in the browser: auth and session restore, CRUD with validation errors,
+filters and pagination, dashboard numbers against known data, and a second user
+seeing no data. [Add bugs you found and fixed.]
+**Outcome:** [Fill in.]
