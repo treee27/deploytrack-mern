@@ -17,6 +17,17 @@ const errorHandler = (err, req, res, next) => {
     message = 'Invalid or expired token';
   }
 
+  // Guard against invalid status codes
+  if (!Number.isInteger(status) || status < 400 || status > 599) {
+    status = 500;
+  }
+
+  // NEW: log server errors, and hide internal details in production
+  if (status >= 500) {
+    if (process.env.NODE_ENV !== 'test') console.error(err);
+    if (process.env.NODE_ENV === 'production') message = 'Internal Server Error';
+  }
+
   const body = { success: false, message };
   if (process.env.NODE_ENV !== 'production') body.stack = err.stack;
 
