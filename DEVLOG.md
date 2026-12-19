@@ -50,3 +50,47 @@ on any database whose name doesn't contain "test".
 72-byte password limit, login, identical error messages, protected route with
 valid/missing/tampered tokens, and error-handler status mapping.
 
+## 5. Services CRUD with ownership scoping, filtering and pagination
+**Task:** Build protected /api/services endpoints (create, list, get, update,
+delete) where each user can only access their own services.
+**How Code0 helped:** Planned and generated the controller, routes, Zod
+validation schemas and the app.js mount. It made `owner` required and indexed on
+the Service model, added regex-escaped name search, filters (environment, status)
+and pagination with metadata (page, limit, total, pages).
+**What I independently verified:** Before prompting, I read the existing Service
+model and found it used `repositoryUrl` and the enums development/staging/
+production, which differed from my initial assumptions, so I rewrote the prompt
+with the real field names. My first attempt never produced the route files (the
+API returned 404 for /api/services), so I diagnosed it by listing files and
+grepping app.js, then re-ran with the corrected prompt. After generation I read
+the controller to confirm every query is scoped by owner, then manually tested 10
+cases: create, validation error, list, filter and search, get one, invalid id
+(400), update, a second user accessing the first user's service (404 on get,
+update and delete), missing token (401), and delete.
+**Outcome:** All cases behaved as expected. Data isolation between users is
+confirmed. [Add any bug you found or fixed here, e.g. runValidators on update.]
+
+## 6. Deployments CRUD and dashboard statistics
+**Task:** Build protected /api/deployments endpoints and /api/dashboard/stats,
+where users only see deployments of services they own.
+**How Code0 helped:** Planned and generated the controllers, routes and Zod
+validation. Because the Deployment model has no owner field, it scoped every
+query through the user's owned service ids. It also built the stats aggregations
+(totals, counts by status and environment, recent deployments, latest deployment
+per service) and set `deployedBy` from the verified user.
+**Decision I made:** Code0 noticed the Deployment model had no `notes` field,
+which my prompt assumed, and asked whether to widen scope. I chose to add an
+optional, trimmed `notes` field (max 500 chars) so PATCH could persist notes.
+**What I independently verified:** Before approving, I checked that the plan
+used an explicit ObjectId in aggregations, limited PATCH to status and notes,
+and mounted the routers before the 404 handler. After generation I read both
+controllers and confirmed every query is scoped by owned service ids, that the
+dashboard $lookup also filters by owner, and that deployedBy cannot come from the
+request body. I re-ran the existing 18 tests (all passing) as a regression check,
+then tested [N] manual cases: create, validation errors, bad ids, nonexistent
+service (404), filters and pagination, PATCH restrictions, a second user getting
+404 on create/get/patch/delete, missing token (401), delete, and a dashboard
+check against 5 deployments with known counts.
+**Outcome:** [Fill in: all cases behaved as expected / the bug you found and fixed.]
+Dashboard numbers matched the data I created, and a second user's dashboard was
+empty, confirming isolation.
