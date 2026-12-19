@@ -20,6 +20,11 @@ const deploymentSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
     status: {
       type: String,
       enum: ['pending', 'in-progress', 'success', 'failed', 'rolled-back', 'cancelled'],
