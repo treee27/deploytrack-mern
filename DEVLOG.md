@@ -49,3 +49,4 @@ on any database whose name doesn't contain "test".
 **Outcome:** 18 tests passing covering register, duplicate email, validation,
 72-byte password limit, login, identical error messages, protected route with
 valid/missing/tampered tokens, and error-handler status mapping.
+
